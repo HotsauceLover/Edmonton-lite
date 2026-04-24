@@ -1,0 +1,1288 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#00205B" />
+  <title>Oilers Playoff Lite</title>
+  <style>
+    :root {
+      --blue: #00205B;
+      --orange: #CF4520;
+      --white: #FFFFFF;
+      --ink: #F7FAFF;
+      --muted: rgba(247, 250, 255, 0.74);
+      --dim: rgba(247, 250, 255, 0.55);
+      --card: rgba(255, 255, 255, 0.105);
+      --card-strong: rgba(255, 255, 255, 0.155);
+      --line: rgba(255, 255, 255, 0.18);
+      --shadow: 0 18px 45px rgba(0,0,0,0.26);
+      --radius: 24px;
+      --max: 760px;
+    }
+
+    [data-theme="2"] {
+      --blue: #041E42;
+      --orange: #FF4C00;
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% -10%, color-mix(in srgb, var(--orange) 46%, transparent), transparent 34rem),
+        radial-gradient(circle at 86% 6%, color-mix(in srgb, var(--orange) 22%, transparent), transparent 22rem),
+        linear-gradient(145deg, var(--blue), #020817 82%);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      overflow-wrap: anywhere;
+    }
+
+    .app {
+      width: min(100%, var(--max));
+      margin: 0 auto;
+      padding: 16px;
+      padding-bottom: 42px;
+    }
+
+    .hero {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + 10px);
+      background:
+        linear-gradient(160deg, color-mix(in srgb, var(--orange) 22%, transparent), transparent 35%),
+        linear-gradient(180deg, rgba(255,255,255,0.17), rgba(255,255,255,0.07));
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      right: -80px;
+      top: -70px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--orange) 45%, transparent);
+      filter: blur(4px);
+      opacity: 0.76;
+      pointer-events: none;
+    }
+
+    .eyebrow,
+    .section-kicker {
+      color: var(--muted);
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      margin-top: 8px;
+      font-size: clamp(2rem, 9vw, 4.6rem);
+      line-height: 0.95;
+      letter-spacing: -0.065em;
+      max-width: 10ch;
+    }
+
+    .tagline {
+      margin-top: 14px;
+      color: var(--muted);
+      max-width: 48ch;
+      font-size: 0.99rem;
+    }
+
+    .status-row,
+    .controls,
+    .mini-row,
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .status-row {
+      margin-top: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      max-width: 100%;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.09);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+    }
+
+    .pill.orange {
+      border-color: color-mix(in srgb, var(--orange) 60%, white 10%);
+      background: color-mix(in srgb, var(--orange) 22%, transparent);
+    }
+
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 8;
+      margin: 14px 0;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: color-mix(in srgb, var(--blue) 82%, black 18%);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.21);
+      backdrop-filter: blur(12px);
+    }
+
+    .control-btn {
+      flex: 1 1 136px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.10);
+      color: var(--ink);
+      padding: 10px 12px;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform .12s ease, background .12s ease, border-color .12s ease;
+      touch-action: manipulation;
+    }
+
+    .control-btn:active {
+      transform: scale(0.98);
+    }
+
+    .control-btn.primary {
+      background: var(--orange);
+      color: white;
+      border-color: rgba(255,255,255,0.26);
+    }
+
+    main {
+      display: grid;
+      gap: 14px;
+    }
+
+    section,
+    article {
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--card);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.14);
+      overflow: hidden;
+    }
+
+    .card.strong {
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--orange) 22%, transparent), transparent 44%),
+        var(--card-strong);
+      border-color: color-mix(in srgb, var(--orange) 45%, white 10%);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: clamp(1.15rem, 4vw, 1.55rem);
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      font-weight: 950;
+    }
+
+    .section-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .series-grid,
+    .odds-list,
+    .changes-list,
+    .game-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 720px) {
+      .series-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .series-card,
+    .odds-card,
+    .change-card,
+    .game-card {
+      border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(0,0,0,0.16);
+      border-radius: 18px;
+      padding: 13px;
+      overflow: hidden;
+      max-width: 100%;
+    }
+
+    .series-card.oilers {
+      border-color: color-mix(in srgb, var(--orange) 65%, white 8%);
+      background:
+        linear-gradient(135deg, color-mix(in srgb, var(--orange) 18%, transparent), transparent 64%),
+        rgba(0,0,0,0.18);
+    }
+
+    .matchup {
+      display: grid;
+      gap: 7px;
+    }
+
+    .team-line {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 9px;
+      max-width: 100%;
+    }
+
+    .abbr {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.1rem;
+      min-width: 3.1rem;
+      min-height: 2.1rem;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.10);
+      color: var(--ink);
+      font-weight: 950;
+      letter-spacing: 0.03em;
+      border: 1px solid rgba(255,255,255,0.13);
+    }
+
+    .team-name {
+      font-weight: 850;
+      overflow-wrap: anywhere;
+    }
+
+    .wins {
+      color: var(--orange);
+      font-weight: 1000;
+      font-size: 1.1rem;
+      min-width: 1.4rem;
+      text-align: right;
+    }
+
+    .status-text {
+      margin-top: 10px;
+      color: var(--muted);
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .tiny {
+      color: var(--dim);
+      font-size: 0.82rem;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 12px;
+    }
+
+    .meter-dot {
+      min-height: 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.13);
+      border: 1px solid rgba(255,255,255,0.10);
+    }
+
+    .meter-dot.on {
+      background: var(--orange);
+      border-color: color-mix(in srgb, var(--orange) 80%, white 20%);
+    }
+
+    .odds-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .rank {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--orange);
+      font-weight: 1000;
+    }
+
+    .odds-team {
+      font-weight: 950;
+      overflow-wrap: anywhere;
+    }
+
+    .pct {
+      font-weight: 1000;
+      font-size: 1.08rem;
+      color: white;
+      white-space: nowrap;
+    }
+
+    .source-line {
+      margin-top: 12px;
+      color: var(--dim);
+      font-size: 0.8rem;
+    }
+
+    .source-line a {
+      color: var(--ink);
+      text-decoration-color: color-mix(in srgb, var(--orange) 85%, white 15%);
+      text-underline-offset: 3px;
+    }
+
+    .empty,
+    .error {
+      color: var(--muted);
+      border: 1px dashed rgba(255,255,255,0.24);
+      border-radius: 18px;
+      padding: 14px;
+      background: rgba(0,0,0,0.13);
+      overflow-wrap: anywhere;
+    }
+
+    .error {
+      border-color: color-mix(in srgb, var(--orange) 45%, white 5%);
+    }
+
+    .footer {
+      color: var(--dim);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 18px 10px 0;
+    }
+
+    .hidden-score .score-sensitive {
+      filter: blur(8px);
+      user-select: none;
+    }
+
+    .hidden-score .spoiler-label::after {
+      content: "Spoiler safe is ON";
+      display: inline-flex;
+      margin-left: 8px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.11);
+      color: var(--muted);
+      font-size: 0.72rem;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    @media (max-width: 430px) {
+      .app { padding: 12px; }
+      .hero { padding: 18px; }
+      .controls { border-radius: 19px; }
+      .control-btn { flex-basis: 100%; }
+      .team-line { grid-template-columns: auto 1fr auto; gap: 7px; }
+      .abbr { width: 2.75rem; min-width: 2.75rem; }
+      .odds-card { grid-template-columns: auto 1fr; }
+      .pct { grid-column: 2; }
+    }
+  </style>
+</head>
+<body data-theme="1">
+  <div class="app" id="appShell">
+    <header class="hero">
+      <div class="eyebrow">Personal playoff dashboard</div>
+      <h1>Oilers Playoff Lite</h1>
+      <p class="tagline">One-scroll NHL playoff board, Oilers watch, Cup favorites, spoiler-safe mode, and refresh-to-update simplicity.</p>
+      <div class="status-row">
+        <span class="pill orange" id="heroStatus">Loading playoff board…</span>
+        <span class="pill" id="updatedStamp">Updated: —</span>
+      </div>
+    </header>
+
+    <nav class="controls" aria-label="Dashboard controls">
+      <button class="control-btn primary" id="refreshBtn" type="button">Refresh</button>
+      <button class="control-btn" id="spoilerBtn" type="button">Spoiler Safe: Off</button>
+      <button class="control-btn" id="themeBtn" type="button">Theme 1</button>
+    </nav>
+
+    <main>
+      <section class="card strong" id="oilersCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker spoiler-label">Oilers watch</div>
+            <h2 class="section-title">Edmonton first, everything else after.</h2>
+          </div>
+        </div>
+        <div id="oilersWatch"><div class="empty">Loading Edmonton’s series…</div></div>
+      </section>
+
+      <section class="card" id="panicCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Panic meter</div>
+            <h2 class="section-title">Annoyed is allowed. Doom is not automatic.</h2>
+          </div>
+        </div>
+        <div id="panicMeter"><div class="empty">Waiting for Oilers series state…</div></div>
+      </section>
+
+      <section class="card" id="boardCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker spoiler-label">Playoff board</div>
+            <h2 class="section-title">Current series</h2>
+          </div>
+          <p class="section-note">Stacked cards only — no sideways scrolling.</p>
+        </div>
+        <div id="playoffBoard"><div class="empty">Loading NHL playoff series…</div></div>
+      </section>
+
+      <section class="card" id="oddsCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Cup favorites</div>
+            <h2 class="section-title">Top 5 live attempt</h2>
+          </div>
+          <p class="section-note">Shown only when a source provides usable data.</p>
+        </div>
+        <div id="cupOdds"><div class="empty">Checking for Cup odds…</div></div>
+      </section>
+
+      <section class="card" id="nextCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker spoiler-label">Next up</div>
+            <h2 class="section-title">Edmonton schedule glance</h2>
+          </div>
+        </div>
+        <div id="nextGames"><div class="empty">Loading upcoming Oilers games…</div></div>
+      </section>
+
+      <section class="card" id="changesCard">
+        <div class="section-head">
+          <div>
+            <div class="section-kicker">Since last refresh</div>
+            <h2 class="section-title">What changed?</h2>
+          </div>
+        </div>
+        <div id="changes"><div class="empty">Changes will appear after your next refresh.</div></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      Built as one file. Uses NHL public web data for scores/series when available. Cup odds stay hidden unless a clean source or manual odds are added inside this one file.
+    </footer>
+  </div>
+
+  <script>
+    // =============================
+    // Oilers Playoff Lite
+    // Single-file browser dashboard
+    // =============================
+
+    const CONFIG = {
+      favoriteTeam: "EDM",
+      seasonId: "20252026",
+      playoffYear: "2026",
+      endpoints: {
+        seriesCarousel: "https://api-web.nhle.com/v1/playoff-series/carousel/20252026/",
+        playoffBracket: "https://api-web.nhle.com/v1/playoff-bracket/2026",
+        edmWeek: "https://api-web.nhle.com/v1/club-schedule/EDM/week/now",
+        scoreNow: "https://api-web.nhle.com/v1/score/now"
+      },
+      storageKeys: {
+        theme: "oilers-lite-theme",
+        spoiler: "oilers-lite-spoiler",
+        snapshot: "oilers-lite-last-snapshot"
+      }
+    };
+
+    // Leave this empty by default so stale odds do not appear as if they are live.
+    // If MoneyPuck ever blocks live browser reading, you can manually add odds here later.
+    // Example: { code: "EDM", name: "Edmonton Oilers", cupPct: 9.7, source: "Manual" }
+    const MANUAL_CUP_ODDS = [];
+
+    const TEAM_NAMES = {
+      ANA: "Anaheim Ducks", BOS: "Boston Bruins", BUF: "Buffalo Sabres", CAR: "Carolina Hurricanes",
+      COL: "Colorado Avalanche", DAL: "Dallas Stars", EDM: "Edmonton Oilers", FLA: "Florida Panthers",
+      LAK: "Los Angeles Kings", MIN: "Minnesota Wild", MTL: "Montreal Canadiens", NJD: "New Jersey Devils",
+      OTT: "Ottawa Senators", PHI: "Philadelphia Flyers", PIT: "Pittsburgh Penguins", TBL: "Tampa Bay Lightning",
+      TOR: "Toronto Maple Leafs", UTA: "Utah Mammoth", VAN: "Vancouver Canucks", VGK: "Vegas Golden Knights",
+      WPG: "Winnipeg Jets", WSH: "Washington Capitals"
+    };
+
+    const TEAM_CONFERENCE = {
+      ANA: "West", COL: "West", DAL: "West", EDM: "West", LAK: "West", MIN: "West", UTA: "West", VGK: "West", WPG: "West", VAN: "West",
+      BOS: "East", BUF: "East", CAR: "East", FLA: "East", MTL: "East", NJD: "East", OTT: "East", PHI: "East", PIT: "East", TBL: "East", TOR: "East", WSH: "East"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const state = {
+      spoiler: localStorage.getItem(CONFIG.storageKeys.spoiler) === "true",
+      theme: localStorage.getItem(CONFIG.storageKeys.theme) || "1",
+      lastData: null
+    };
+
+    init();
+
+    function init() {
+      document.body.dataset.theme = state.theme;
+      document.body.classList.toggle("hidden-score", state.spoiler);
+      updateControlLabels();
+
+      $("refreshBtn").addEventListener("click", () => refreshDashboard(true));
+      $("spoilerBtn").addEventListener("click", () => {
+        state.spoiler = !state.spoiler;
+        localStorage.setItem(CONFIG.storageKeys.spoiler, String(state.spoiler));
+        document.body.classList.toggle("hidden-score", state.spoiler);
+        updateControlLabels();
+        if (state.lastData) renderAll(state.lastData, false);
+      });
+      $("themeBtn").addEventListener("click", () => {
+        state.theme = state.theme === "1" ? "2" : "1";
+        localStorage.setItem(CONFIG.storageKeys.theme, state.theme);
+        document.body.dataset.theme = state.theme;
+        updateControlLabels();
+      });
+
+      refreshDashboard(false);
+    }
+
+    function updateControlLabels() {
+      $("spoilerBtn").textContent = `Spoiler Safe: ${state.spoiler ? "On" : "Off"}`;
+      $("themeBtn").textContent = `Theme ${state.theme}`;
+    }
+
+    async function refreshDashboard(userClicked) {
+      setLoading(userClicked ? "Refreshing…" : "Loading playoff board…");
+
+      const [seriesResult, gamesResult, oddsResult] = await Promise.allSettled([
+        loadSeries(),
+        loadEdmontonGames(),
+        loadCupOdds()
+      ]);
+
+      const payload = {
+        series: resultValue(seriesResult, []),
+        games: resultValue(gamesResult, []),
+        odds: resultValue(oddsResult, { items: [], source: null, live: false, error: "Odds unavailable." }),
+        loadedAt: new Date().toISOString(),
+        errors: [seriesResult, gamesResult, oddsResult].filter(r => r.status === "rejected").map(r => String(r.reason?.message || r.reason))
+      };
+
+      state.lastData = payload;
+      renderAll(payload, true);
+    }
+
+    function resultValue(result, fallback) {
+      return result.status === "fulfilled" ? result.value : fallback;
+    }
+
+    function setLoading(message) {
+      $("heroStatus").textContent = message;
+      $("updatedStamp").textContent = "Updated: —";
+      $("refreshBtn").disabled = true;
+      $("refreshBtn").textContent = "Refreshing…";
+    }
+
+    function finishLoading(loadedAt, seriesCount) {
+      const stamp = formatStamp(loadedAt);
+      $("heroStatus").textContent = seriesCount ? `${seriesCount} series loaded` : "Live board unavailable";
+      $("updatedStamp").textContent = `Updated: ${stamp}`;
+      $("refreshBtn").disabled = false;
+      $("refreshBtn").textContent = "Refresh";
+    }
+
+    async function loadSeries() {
+      const attempts = [
+        () => fetchJson(CONFIG.endpoints.seriesCarousel),
+        () => fetchJson(CONFIG.endpoints.playoffBracket)
+      ];
+
+      let lastError = null;
+      for (const attempt of attempts) {
+        try {
+          const data = await attempt();
+          const series = normalizeSeriesPayload(data);
+          if (series.length) return sortSeries(series);
+        } catch (err) {
+          lastError = err;
+        }
+      }
+      throw lastError || new Error("No playoff series found.");
+    }
+
+    async function loadEdmontonGames() {
+      try {
+        const data = await fetchJson(CONFIG.endpoints.edmWeek);
+        return normalizeGames(data).filter(g => includesTeam(g, CONFIG.favoriteTeam)).slice(0, 5);
+      } catch (err) {
+        try {
+          const data = await fetchJson(CONFIG.endpoints.scoreNow);
+          return normalizeGames(data).filter(g => includesTeam(g, CONFIG.favoriteTeam)).slice(0, 5);
+        } catch (inner) {
+          return [];
+        }
+      }
+    }
+
+    async function loadCupOdds() {
+      const manual = normalizeManualOdds(MANUAL_CUP_ODDS);
+      if (manual.length) {
+        return { items: manual, source: "Manual odds inside index.html", sourceUrl: null, live: false, error: null };
+      }
+
+      return {
+        items: [],
+        source: null,
+        sourceUrl: null,
+        live: false,
+        error: "No clean browser-accessible Cup futures source is configured. This section stays hidden instead of showing stale or scraped odds."
+      };
+    }
+
+    async function fetchJson(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      return res.json();
+    }
+
+    async function fetchText(url) {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      return res.text();
+    }
+
+    function normalizeSeriesPayload(data) {
+      const candidates = findSeriesCandidates(data);
+      const mapped = candidates.map(normalizeOneSeries).filter(Boolean);
+      return dedupeSeries(mapped);
+    }
+
+    function findSeriesCandidates(node, out = []) {
+      if (!node || typeof node !== "object") return out;
+
+      if (Array.isArray(node)) {
+        for (const item of node) findSeriesCandidates(item, out);
+        return out;
+      }
+
+      if (looksLikeSeries(node)) {
+        out.push(node);
+        return out;
+      }
+
+      for (const [key, value] of Object.entries(node)) {
+        if (key === "games") continue;
+        if (value && typeof value === "object") findSeriesCandidates(value, out);
+      }
+      return out;
+    }
+
+    function looksLikeSeries(obj) {
+      const teamPair =
+        (obj.topSeedTeam && obj.bottomSeedTeam) ||
+        (obj.homeTeam && obj.awayTeam && (obj.seriesStatus || obj.seriesTitle || obj.neededToWin)) ||
+        (obj.matchup && (obj.matchup.topSeedTeam || obj.matchup.homeTeam));
+
+      const seriesMarker = obj.seriesLetter || obj.seriesAbbrev || obj.seriesTitle || obj.seriesStatus || obj.neededToWin || obj.round || obj.roundNumber;
+      return Boolean(teamPair && seriesMarker);
+    }
+
+    function normalizeOneSeries(raw) {
+      const top = raw.topSeedTeam || raw.highSeedTeam || raw.homeTeam || raw.matchup?.topSeedTeam || raw.matchup?.homeTeam || raw.team1;
+      const bottom = raw.bottomSeedTeam || raw.lowSeedTeam || raw.awayTeam || raw.matchup?.bottomSeedTeam || raw.matchup?.awayTeam || raw.team2;
+      if (!top || !bottom) return null;
+
+      const topCode = cleanCode(teamCode(top));
+      const bottomCode = cleanCode(teamCode(bottom));
+      if (!topCode || !bottomCode || topCode === bottomCode) return null;
+
+      const games = normalizeGames(raw.games || raw.seriesGames || raw.schedule || []);
+      const topWins = firstNumber(
+        top.seriesWins, top.wins, top.seriesRecord?.wins, raw.topSeedWins, raw.homeWins, raw.team1Wins,
+        countSeriesWins(games, topCode)
+      );
+      const bottomWins = firstNumber(
+        bottom.seriesWins, bottom.wins, bottom.seriesRecord?.wins, raw.bottomSeedWins, raw.awayWins, raw.team2Wins,
+        countSeriesWins(games, bottomCode)
+      );
+
+      const title = textValue(raw.seriesTitle) || textValue(raw.roundName) || textValue(raw.seriesAbbrev) || "Playoff series";
+      const statusRaw = textValue(raw.seriesStatus) || textValue(raw.status) || textValue(raw.seriesStatusShort);
+      const status = makeSeriesStatus(topCode, bottomCode, topWins, bottomWins, statusRaw);
+      const conference = textValue(raw.conference) || TEAM_CONFERENCE[topCode] || TEAM_CONFERENCE[bottomCode] || "Other";
+
+      return {
+        key: [topCode, bottomCode].sort().join("-"),
+        title,
+        conference,
+        letter: raw.seriesLetter || raw.seriesAbbrev || "",
+        top: { code: topCode, name: teamDisplayName(top, topCode), wins: topWins },
+        bottom: { code: bottomCode, name: teamDisplayName(bottom, bottomCode), wins: bottomWins },
+        status,
+        rawStatus: statusRaw,
+        games
+      };
+    }
+
+    function normalizeGames(data) {
+      const games = [];
+      collectGames(data, games);
+      return games.map(normalizeOneGame).filter(Boolean);
+    }
+
+    function collectGames(node, out) {
+      if (!node || typeof node !== "object") return out;
+      if (Array.isArray(node)) {
+        for (const item of node) collectGames(item, out);
+        return out;
+      }
+      if (node.homeTeam && node.awayTeam && (node.startTimeUTC || node.gameDate || node.id || node.gameState)) {
+        out.push(node);
+        return out;
+      }
+      for (const value of Object.values(node)) {
+        if (value && typeof value === "object") collectGames(value, out);
+      }
+      return out;
+    }
+
+    function normalizeOneGame(g) {
+      const homeCode = cleanCode(teamCode(g.homeTeam));
+      const awayCode = cleanCode(teamCode(g.awayTeam));
+      if (!homeCode || !awayCode) return null;
+      return {
+        id: g.id || g.gamePk || g.gameId || "",
+        state: g.gameState || g.gameScheduleState || g.status?.abstractGameState || "",
+        date: g.gameDate || (g.startTimeUTC ? g.startTimeUTC.slice(0, 10) : ""),
+        startTimeUTC: g.startTimeUTC || g.startTime || "",
+        home: { code: homeCode, name: teamDisplayName(g.homeTeam, homeCode), score: numberOrNull(g.homeTeam.score) },
+        away: { code: awayCode, name: teamDisplayName(g.awayTeam, awayCode), score: numberOrNull(g.awayTeam.score) },
+        gameLabel: g.gameLabel || g.gameNumber || g.seriesGameNumber || ""
+      };
+    }
+
+    function countSeriesWins(games, code) {
+      if (!games || !games.length) return null;
+      let wins = 0;
+      let foundFinal = false;
+      for (const game of games) {
+        const finalish = String(game.state || "").toUpperCase().includes("FINAL") || String(game.state || "").toUpperCase() === "OFF";
+        const h = game.home.score;
+        const a = game.away.score;
+        if (!finalish || h == null || a == null || h === a) continue;
+        foundFinal = true;
+        const winner = h > a ? game.home.code : game.away.code;
+        if (winner === code) wins++;
+      }
+      return foundFinal ? wins : null;
+    }
+
+    function makeSeriesStatus(topCode, bottomCode, topWins, bottomWins, fallback) {
+      if (topWins == null || bottomWins == null) return fallback || "Series status unavailable";
+      if (topWins === bottomWins) return `Series tied ${topWins}–${bottomWins}`;
+      const leader = topWins > bottomWins ? topCode : bottomCode;
+      const leaderWins = Math.max(topWins, bottomWins);
+      const trailerWins = Math.min(topWins, bottomWins);
+      if (leaderWins >= 4) return `${leader} wins series ${leaderWins}–${trailerWins}`;
+      return `${leader} leads ${leaderWins}–${trailerWins}`;
+    }
+
+    function sortSeries(series) {
+      const west = [], east = [], other = [];
+      const pinned = [];
+      for (const s of series) {
+        const hasFav = s.top.code === CONFIG.favoriteTeam || s.bottom.code === CONFIG.favoriteTeam;
+        if (hasFav) pinned.push(s);
+        else if (String(s.conference).toLowerCase().includes("west")) west.push(s);
+        else if (String(s.conference).toLowerCase().includes("east")) east.push(s);
+        else other.push(s);
+      }
+      return [...pinned, ...west, ...east, ...other];
+    }
+
+    function dedupeSeries(series) {
+      const seen = new Set();
+      const out = [];
+      for (const item of series) {
+        if (seen.has(item.key)) continue;
+        seen.add(item.key);
+        out.push(item);
+      }
+      return out;
+    }
+
+    function renderAll(data, compareAndSave) {
+      const oilersSeries = data.series.find(s => s.top.code === CONFIG.favoriteTeam || s.bottom.code === CONFIG.favoriteTeam) || null;
+      renderOilersWatch(oilersSeries, data.games);
+      renderPanic(oilersSeries);
+      renderBoard(data.series);
+      renderOdds(data.odds);
+      renderNextGames(data.games);
+      if (compareAndSave) renderChangesAndSave(data);
+      finishLoading(data.loadedAt, data.series.length);
+    }
+
+    function renderOilersWatch(series, games) {
+      if (!series) {
+        $("oilersWatch").innerHTML = `<div class="empty">Edmonton was not found in the active playoff series feed. Try Refresh again later.</div>`;
+        return;
+      }
+      const nextGame = findNextGame(games);
+      $("oilersWatch").innerHTML = `
+        <div class="series-card oilers">
+          ${renderMatchup(series)}
+          <p class="status-text score-sensitive">${escapeHtml(series.status)}</p>
+          <p class="tiny">${nextGame ? `Next: ${escapeHtml(formatGame(nextGame))}` : "Next game not found in the current weekly feed."}</p>
+        </div>`;
+    }
+
+    function renderPanic(series) {
+      if (!series) {
+        $("panicMeter").innerHTML = `<div class="empty">No Oilers series available yet.</div>`;
+        return;
+      }
+      const fav = series.top.code === CONFIG.favoriteTeam ? series.top : series.bottom;
+      const opp = series.top.code === CONFIG.favoriteTeam ? series.bottom : series.top;
+      const level = panicLevel(fav.wins, opp.wins);
+      const labels = [
+        "Vibing.",
+        "Slight concern.",
+        "Annoyed, not doomed.",
+        "Officially uncomfortable.",
+        "Full stress hoodie mode.",
+        "Existential hockey crisis."
+      ];
+      const dots = Array.from({ length: 5 }, (_, i) => `<span class="meter-dot ${i < level ? "on" : ""}"></span>`).join("");
+      $("panicMeter").innerHTML = `
+        <div class="series-card oilers">
+          <div class="mini-row">
+            <span class="pill orange">Level ${level} / 5</span>
+            <span class="pill">${escapeHtml(labels[level])}</span>
+          </div>
+          <div class="metric-row" aria-hidden="true">${dots}</div>
+          <p class="tiny score-sensitive">Based on current series state: EDM ${fav.wins ?? "?"}, ${opp.code} ${opp.wins ?? "?"}.</p>
+        </div>`;
+    }
+
+    function panicLevel(edmWins, oppWins) {
+      if (edmWins == null || oppWins == null) return 2;
+      if (edmWins >= 4) return 0;
+      if (oppWins >= 4) return 5;
+      const diff = edmWins - oppWins;
+      if (oppWins === 3 && edmWins < 3) return 5;
+      if (diff >= 2) return 0;
+      if (diff === 1) return 1;
+      if (diff === 0) return 2;
+      if (diff === -1) return 3;
+      return 4;
+    }
+
+    function renderBoard(series) {
+      if (!series.length) {
+        $("playoffBoard").innerHTML = `<div class="error">Live playoff series could not be loaded. Refresh again, or check whether your browser is blocking third-party requests.</div>`;
+        return;
+      }
+
+      const byConf = groupByConference(series);
+      let html = "";
+      for (const [conf, items] of Object.entries(byConf)) {
+        html += `<div class="section-kicker" style="margin:12px 0 8px;">${escapeHtml(conf)}</div>`;
+        html += `<div class="series-grid">${items.map(s => `
+          <article class="series-card ${s.top.code === CONFIG.favoriteTeam || s.bottom.code === CONFIG.favoriteTeam ? "oilers" : ""}">
+            ${renderMatchup(s)}
+            <p class="status-text score-sensitive">${escapeHtml(s.status)}</p>
+            <p class="tiny">${escapeHtml(s.title)}</p>
+          </article>`).join("")}</div>`;
+      }
+      $("playoffBoard").innerHTML = html;
+    }
+
+    function groupByConference(series) {
+      const groups = { "Pinned": [], "West": [], "East": [], "Other": [] };
+      for (const s of series) {
+        const fav = s.top.code === CONFIG.favoriteTeam || s.bottom.code === CONFIG.favoriteTeam;
+        if (fav) groups.Pinned.push(s);
+        else if (String(s.conference).toLowerCase().includes("west")) groups.West.push(s);
+        else if (String(s.conference).toLowerCase().includes("east")) groups.East.push(s);
+        else groups.Other.push(s);
+      }
+      return Object.fromEntries(Object.entries(groups).filter(([, v]) => v.length));
+    }
+
+    function renderMatchup(series) {
+      return `<div class="matchup">
+        ${renderTeamLine(series.top)}
+        ${renderTeamLine(series.bottom)}
+      </div>`;
+    }
+
+    function renderTeamLine(team) {
+      return `<div class="team-line">
+        <span class="abbr">${escapeHtml(team.code)}</span>
+        <span class="team-name">${escapeHtml(team.name)}</span>
+        <span class="wins score-sensitive">${team.wins ?? "–"}</span>
+      </div>`;
+    }
+
+    function renderOdds(odds) {
+      if (!odds || !odds.items || odds.items.length < 5) {
+        $("cupOdds").innerHTML = `<div class="empty">Cup favorites are hidden because live odds were not readable from the browser. No stale fallback numbers are being shown.</div>`;
+        return;
+      }
+      const sorted = [...odds.items].sort((a, b) => b.cupPct - a.cupPct);
+      const top5 = sorted.slice(0, 5);
+      const edm = sorted.find(o => o.code === CONFIG.favoriteTeam);
+      const edmRank = edm ? sorted.findIndex(o => o.code === CONFIG.favoriteTeam) + 1 : null;
+
+      const rows = top5.map((item, index) => `
+        <div class="odds-card ${item.code === CONFIG.favoriteTeam ? "oilers" : ""}">
+          <span class="rank">${index + 1}</span>
+          <div>
+            <div class="odds-team">${escapeHtml(item.code)} — ${escapeHtml(item.name)}</div>
+            <div class="tiny">Cup chance</div>
+          </div>
+          <span class="pct">${formatPct(item.cupPct)}</span>
+        </div>`).join("");
+
+      const edmLine = edm && edmRank > 5 ? `
+        <div class="odds-card oilers" style="margin-top:10px;">
+          <span class="rank">${edmRank}</span>
+          <div>
+            <div class="odds-team">EDM — Edmonton Oilers</div>
+            <div class="tiny">Pinned outside top 5</div>
+          </div>
+          <span class="pct">${formatPct(edm.cupPct)}</span>
+        </div>` : "";
+
+      const source = odds.sourceUrl
+        ? `<a href="${escapeHtml(odds.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHtml(odds.source)}</a>`
+        : escapeHtml(odds.source || "Odds source");
+
+      $("cupOdds").innerHTML = `<div class="odds-list">${rows}</div>${edmLine}<p class="source-line">Source: ${source}${odds.live ? " • live attempt" : ""}</p>`;
+    }
+
+    function renderNextGames(games) {
+      if (!games.length) {
+        $("nextGames").innerHTML = `<div class="empty">No Edmonton games were found in the current weekly feed.</div>`;
+        return;
+      }
+      $("nextGames").innerHTML = `<div class="game-list">${games.map(game => `
+        <div class="game-card">
+          <div class="team-name">${escapeHtml(game.away.code)} at ${escapeHtml(game.home.code)}</div>
+          <p class="status-text score-sensitive">${escapeHtml(formatGame(game))}</p>
+          <p class="tiny score-sensitive">${formatScoreLine(game)}</p>
+        </div>`).join("")}</div>`;
+    }
+
+    function renderChangesAndSave(data) {
+      const current = makeSnapshot(data);
+      const previous = readSnapshot();
+      const changes = compareSnapshots(previous, current);
+
+      if (!previous) {
+        $("changes").innerHTML = `<div class="empty">First snapshot saved. Refresh again later and this card will show what moved.</div>`;
+      } else if (!changes.length) {
+        $("changes").innerHTML = `<div class="empty">No obvious changes since your last refresh.</div>`;
+      } else {
+        $("changes").innerHTML = `<div class="changes-list">${changes.map(c => `<div class="change-card">${escapeHtml(c)}</div>`).join("")}</div>`;
+      }
+
+      localStorage.setItem(CONFIG.storageKeys.snapshot, JSON.stringify(current));
+    }
+
+    function makeSnapshot(data) {
+      const series = {};
+      for (const s of data.series) {
+        series[s.key] = {
+          matchup: `${s.top.code}/${s.bottom.code}`,
+          status: s.status,
+          topWins: s.top.wins,
+          bottomWins: s.bottom.wins
+        };
+      }
+      const odds = (data.odds?.items || []).slice().sort((a, b) => b.cupPct - a.cupPct).slice(0, 8).map(o => ({ code: o.code, pct: round1(o.cupPct) }));
+      return { savedAt: data.loadedAt, series, odds };
+    }
+
+    function readSnapshot() {
+      try {
+        const raw = localStorage.getItem(CONFIG.storageKeys.snapshot);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function compareSnapshots(prev, curr) {
+      if (!prev) return [];
+      const changes = [];
+
+      for (const [key, now] of Object.entries(curr.series)) {
+        const before = prev.series?.[key];
+        if (!before) {
+          changes.push(`${now.matchup} appeared on the playoff board.`);
+          continue;
+        }
+        if (before.status !== now.status) {
+          changes.push(`${now.matchup}: ${before.status} → ${now.status}`);
+        }
+      }
+
+      const prevOdds = Object.fromEntries((prev.odds || []).map(o => [o.code, o.pct]));
+      for (const now of curr.odds || []) {
+        if (prevOdds[now.code] == null) continue;
+        const delta = round1(now.pct - prevOdds[now.code]);
+        if (Math.abs(delta) >= 0.1) {
+          changes.push(`${now.code} Cup odds: ${formatPct(prevOdds[now.code])} → ${formatPct(now.pct)} (${delta > 0 ? "+" : ""}${delta.toFixed(1)}).`);
+        }
+      }
+
+      return changes.slice(0, 8);
+    }
+
+    function findNextGame(games) {
+      const now = Date.now();
+      const upcoming = games
+        .filter(g => g.startTimeUTC && new Date(g.startTimeUTC).getTime() >= now - 1000 * 60 * 60 * 6)
+        .sort((a, b) => new Date(a.startTimeUTC) - new Date(b.startTimeUTC));
+      return upcoming[0] || games[0] || null;
+    }
+
+    function formatGame(game) {
+      const dt = game.startTimeUTC ? new Date(game.startTimeUTC) : null;
+      const when = dt && !isNaN(dt) ? dt.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : (game.date || "Time TBD");
+      const state = String(game.state || "").toUpperCase();
+      if (state.includes("FINAL") || state === "OFF") return `Final • ${when}`;
+      if (state === "LIVE" || state === "CRIT") return `Live now • ${when}`;
+      return `${when}`;
+    }
+
+    function formatScoreLine(game) {
+      if (game.home.score == null || game.away.score == null) return `${game.away.name} at ${game.home.name}`;
+      return `${game.away.code} ${game.away.score}, ${game.home.code} ${game.home.score}`;
+    }
+
+    function includesTeam(game, code) {
+      return game.home?.code === code || game.away?.code === code;
+    }
+
+    function parseMoneypuckOdds(html) {
+      if (!html || typeof html !== "string") return [];
+      const rows = html.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+      let parsed = parseOddsRows(rows);
+      if (parsed.length < 5) parsed = parseOddsText(html);
+      return parsed
+        .filter(x => Number.isFinite(x.cupPct) && x.cupPct >= 0 && x.cupPct <= 100)
+        .sort((a, b) => b.cupPct - a.cupPct);
+    }
+
+    function parseOddsRows(rows) {
+      const out = [];
+      for (const row of rows) {
+        const text = cleanText(row);
+        const team = findTeamInText(text);
+        if (!team) continue;
+        const pct = pickLastPercent(text);
+        if (pct == null) continue;
+        out.push({ code: team.code, name: team.name, cupPct: pct, source: "MoneyPuck" });
+      }
+      return dedupeOdds(out);
+    }
+
+    function parseOddsText(html) {
+      const text = cleanText(html);
+      const positions = [];
+      for (const [code, name] of Object.entries(TEAM_NAMES)) {
+        const re = new RegExp(escapeRegExp(name), "i");
+        const match = text.match(re);
+        if (match && match.index != null) positions.push({ code, name, index: match.index });
+      }
+      positions.sort((a, b) => a.index - b.index);
+      const out = [];
+      for (let i = 0; i < positions.length; i++) {
+        const item = positions[i];
+        const nextIndex = positions[i + 1]?.index || item.index + 900;
+        const chunk = text.slice(item.index, Math.min(nextIndex, item.index + 900));
+        const pct = pickLastPercent(chunk);
+        if (pct != null) out.push({ code: item.code, name: item.name, cupPct: pct, source: "MoneyPuck" });
+      }
+      return dedupeOdds(out);
+    }
+
+    function normalizeManualOdds(items) {
+      return dedupeOdds((items || []).map(o => ({
+        code: cleanCode(o.code),
+        name: o.name || TEAM_NAMES[cleanCode(o.code)] || cleanCode(o.code),
+        cupPct: Number(o.cupPct),
+        source: o.source || "Manual"
+      })).filter(o => o.code && Number.isFinite(o.cupPct)));
+    }
+
+    function pickLastPercent(text) {
+      const matches = [...String(text).matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(m => Number(m[1]));
+      if (!matches.length) return null;
+      return matches[matches.length - 1];
+    }
+
+    function findTeamInText(text) {
+      const lower = String(text).toLowerCase();
+      for (const [code, name] of Object.entries(TEAM_NAMES)) {
+        if (lower.includes(name.toLowerCase())) return { code, name };
+      }
+      return null;
+    }
+
+    function dedupeOdds(items) {
+      const seen = new Set();
+      const out = [];
+      for (const item of items) {
+        if (!item.code || seen.has(item.code)) continue;
+        seen.add(item.code);
+        out.push(item);
+      }
+      return out;
+    }
+
+    function cleanText(html) {
+      return String(html)
+        .replace(/<script[\s\S]*?<\/script>/gi, " ")
+        .replace(/<style[\s\S]*?<\/style>/gi, " ")
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function textValue(v) {
+      if (v == null) return "";
+      if (typeof v === "string" || typeof v === "number") return String(v);
+      if (typeof v === "object") return v.default || v.en || v.fr || v.name || v.abbrev || "";
+      return "";
+    }
+
+    function teamCode(team) {
+      if (!team) return "";
+      return textValue(team.abbrev) || textValue(team.teamAbbrev) || textValue(team.triCode) || textValue(team.tricode) || textValue(team.code) || textValue(team.placeNameWithPreposition);
+    }
+
+    function cleanCode(code) {
+      const raw = String(code || "").toUpperCase().replace(/[^A-Z]/g, "");
+      if (raw === "LA") return "LAK";
+      if (raw === "TB") return "TBL";
+      if (raw === "NJ") return "NJD";
+      if (raw === "WAS") return "WSH";
+      return raw.slice(0, 3);
+    }
+
+    function teamDisplayName(team, code) {
+      const fromApi = textValue(team?.name) || textValue(team?.commonName) || textValue(team?.placeName);
+      return fromApi || TEAM_NAMES[code] || code;
+    }
+
+    function firstNumber(...values) {
+      for (const value of values) {
+        const n = numberOrNull(value);
+        if (n != null) return n;
+      }
+      return null;
+    }
+
+    function numberOrNull(value) {
+      if (value === null || value === undefined || value === "") return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function formatStamp(iso) {
+      const dt = new Date(iso);
+      return dt.toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    }
+
+    function formatPct(n) {
+      return `${round1(n).toFixed(1)}%`;
+    }
+
+    function round1(n) {
+      return Math.round(Number(n) * 10) / 10;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/[&<>'"]/g, ch => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "'": "&#039;",
+        '"': "&quot;"
+      }[ch]));
+    }
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+  </script>
+</body>
+</html>
